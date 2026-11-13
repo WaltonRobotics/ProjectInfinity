@@ -17,9 +17,8 @@ OUTPUT_SLOT = 2  # Slot number for P1-08TD1
 BUTTONS = 4      # Number of physical buttons
 
 # --- Slide layout ---
-INTRO_SLIDE = 1          # Plays on boot and at the start of the full run
-HOME_SLIDE = 6           # "Choose Your Starting Point" homepage
-INTRO_SECONDS = 10.75    # slide 1 video length
+INTRO_SLIDE = 5        # Plays on boot and at the start of the full run
+HOME_SLIDE = 5         # "Choose Your Starting Point" homepage
 
 # Extra seconds to stay on each slide after its timer runs out,
 # so the video has time to finish before the next slide.
@@ -27,20 +26,13 @@ END_BUFFER_SECONDS = 2.0
 
 # Buttons 1-3: (slide, seconds). Plays one clip, then returns home.
 BUTTON_CLIPS = {
-    1: (2, 28.5),    # Collection & Remelt
-    2: (3, 47.5),    # Ingot Casting
-    3: (4, 60.1),    # Rolling
+    2: (1, 18.0),    # Recycling
+    3: (2, 63.0),    # Ingot Casting
+    1: (3, 62.0),    # Rolling
+    4: (4, 210.0)    # Full Video
 }
 
-# Button 4: full presentation from the intro through slide 5, then returns home.
-FULL_BUTTON = 4
-FULL_RUN = [
-    (1, 10.75),      # intro
-    (2, 28.5),
-    (3, 47.5),
-    (4, 60.1),
-    (5, 22.65),
-]
+
 
 # --- Setup onboard LED ---
 led = digitalio.DigitalInOut(board.LED)
@@ -117,7 +109,7 @@ def run_next_step():
 
 # Boot: play the intro, then return to the homepage
 set_leds(0)
-steps.append((INTRO_SLIDE, INTRO_SECONDS))
+steps.append((INTRO_SLIDE))
 run_next_step()
 
 # Track the previous state of each button so a press only triggers once
@@ -131,10 +123,7 @@ while True:
             if pressed == 1 and prev_state[button] == 0:
                 print(f"Button pressed: {button}")
                 steps.clear()  # a new press interrupts whatever is playing
-                if button == FULL_BUTTON:
-                    steps.extend(FULL_RUN)
-                else:
-                    steps.append(BUTTON_CLIPS[button])
+                steps.append(BUTTON_CLIPS[button])
                 set_leds(button)
                 run_next_step()
             prev_state[button] = pressed
